@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Move-In Condition — 1355 Bryant St NE Unit 4</title>
+<style>
+  :root{
+    --ink:#1c2128; --ink-soft:#4a5366; --muted:#76808f;
+    --paper:#ffffff; --bg:#eaeef2; --line:#d8dee6; --line-soft:#e7ebf0;
+    --accent:#644b9b; --accent-d:#4a3a78; --accent-soft:#ece7f6;
+    --good:#2e7d52; --good-bg:#e7f4ed;
+    --issue:#a96a0a; --issue-bg:#fbf0db;
+    --na:#697080; --na-bg:#edeff2;
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --shadow:0 1px 2px rgba(20,30,45,.06),0 4px 16px rgba(20,30,45,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:var(--sans); color:var(--ink); background:var(--bg); line-height:1.5; -webkit-text-size-adjust:100%; padding-bottom:88px;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 18px;}
+
+  /* Cover */
+  .cover{background:var(--accent); color:#fff; padding:34px 0 30px;}
+  .eyebrow{font-size:12px; letter-spacing:.22em; text-transform:uppercase; font-weight:700; color:#cdc1ec;}
+  .cover h1{font-family:var(--serif); font-weight:700; font-size:34px; line-height:1.1; margin:8px 0 4px;}
+  .cover .sub{color:#d9d0f0; font-size:15px; margin-bottom:22px;}
+  .meta{display:grid; grid-template-columns:repeat(2,1fr); gap:12px 22px;}
+  .field{display:flex; flex-direction:column; gap:4px;}
+  .field label{font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:#bcafe0;}
+  .field input{font-family:var(--sans); font-size:15px; color:#fff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.28); border-radius:8px; padding:9px 11px; width:100%;}
+  .field input::placeholder{color:rgba(255,255,255,.55);}
+  .field input:focus{outline:none; border-color:#fff; background:rgba(255,255,255,.16);}
+
+  /* Room nav */
+  .roomnav{position:sticky; top:0; z-index:30; background:rgba(245,247,249,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .roomnav .inner{display:flex; gap:7px; padding:10px 18px; max-width:920px; margin:0 auto; width:max-content;}
+  .chip{display:inline-flex; align-items:center; gap:7px; white-space:nowrap; cursor:pointer; font-size:13px; font-weight:600; color:var(--ink-soft); background:#fff; border:1px solid var(--line); border-radius:999px; padding:7px 13px; text-decoration:none;}
+  .chip:hover{border-color:var(--accent); color:var(--accent);}
+  .chip .dot{width:8px; height:8px; border-radius:50%; background:var(--line); flex:none;}
+  .chip.done .dot{background:var(--good);}
+  .chip.flag .dot{background:var(--issue);}
+
+  /* Summary */
+  .summary{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:22px 0 6px;}
+  .stat{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:13px 14px; box-shadow:var(--shadow);}
+  .stat .n{font-size:26px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums;}
+  .stat .l{font-size:11px; letter-spacing:.07em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-top:6px;}
+  .stat.good .n{color:var(--good);} .stat.issue .n{color:var(--issue);} .stat.tot .n{color:var(--accent);} .stat.photos .n{color:var(--ink);}
+  .progresswrap{margin:14px 0 4px; background:#fff; border:1px solid var(--line); border-radius:999px; height:9px; overflow:hidden;}
+  .progressbar{height:100%; width:0; background:var(--accent); transition:width .3s ease;}
+  .progresslabel{font-size:12px; color:var(--muted); margin:7px 0 0;}
+
+  .intro{background:var(--accent-soft); border:1px solid #d9cfef; border-radius:12px; padding:14px 16px; margin:16px 0 4px; font-size:13.5px; color:var(--accent-d);}
+  .intro b{color:var(--accent-d);}
+
+  /* Rooms */
+  section.room{background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); margin:18px 0; overflow:hidden;}
+  .room-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid var(--line-soft);}
+  .room-head h2{font-family:var(--serif); font-size:21px; font-weight:700; margin:0;}
+  .room-head .count{font-size:12px; color:var(--muted); font-weight:600;}
+
+  .items{padding:6px 0;}
+  .item{display:grid; grid-template-columns:1fr auto; gap:8px 14px; align-items:start; padding:13px 20px; border-bottom:1px solid var(--line-soft);}
+  .item:last-child{border-bottom:none;}
+  .item .name{font-weight:600; font-size:15px; padding-top:6px;}
+  .seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; flex:none;}
+  .seg button{font-family:var(--sans); font-size:12.5px; font-weight:700; border:none; background:#fff; color:var(--muted); padding:8px 13px; cursor:pointer; border-left:1px solid var(--line); min-width:52px;}
+  .seg button:first-child{border-left:none;}
+  .seg button[data-s="good"].active{background:var(--good-bg); color:var(--good);}
+  .seg button[data-s="issue"].active{background:var(--issue-bg); color:var(--issue);}
+  .seg button[data-s="na"].active{background:var(--na-bg); color:var(--na);}
+  .seg button.active{box-shadow:inset 0 0 0 1.5px currentColor;}
+  .note{grid-column:1 / -1;}
+  .note textarea{width:100%; font-family:var(--sans); font-size:14px; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 10px; resize:none; overflow:hidden; min-height:38px; background:#fcfdfd;}
+  .note textarea::placeholder{color:#9aa3b0;}
+  .note textarea:focus{outline:none; border-color:var(--accent);}
+  .note-print{display:none;}
+
+  .room-foot{padding:14px 20px 18px; border-top:1px solid var(--line-soft); background:#fbfcfd;}
+  .room-foot .lab{font-size:11px; letter-spacing:.07em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:7px; display:block;}
+  .room-foot textarea{width:100%; font-family:var(--sans); font-size:14px; border:1px solid var(--line); border-radius:8px; padding:9px 11px; resize:none; overflow:hidden; min-height:42px; background:#fff;}
+  .room-foot textarea:focus{outline:none; border-color:var(--accent);}
+  .roomnote-print{display:none;}
+
+  .photolab{font-size:11px; letter-spacing:.07em; text-transform:uppercase; font-weight:700; color:var(--muted); margin:14px 0 9px; display:block;}
+  .photos{display:flex; gap:10px; flex-wrap:wrap;}
+  .photos .thumb{position:relative;}
+  .photos img{height:118px; width:118px; object-fit:cover; border-radius:9px; border:1px solid var(--line); cursor:zoom-in;}
+  .photos .rm{position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%; background:#b3261e; color:#fff; border:2px solid #fff; font-size:13px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .addphoto{display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:700; color:var(--accent-d); background:var(--accent-soft); border:1px dashed #b4a7dc; border-radius:9px; padding:11px 16px; cursor:pointer; margin-top:12px;}
+  .addphoto:hover{background:#e2daf5;}
+
+  /* Pre-existing summary */
+  .preexist{background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); margin:22px 0; padding:20px;}
+  .preexist h2{font-family:var(--serif); font-size:21px; margin:0 0 4px;}
+  .preexist .desc{font-size:13.5px; color:var(--muted); margin:0 0 16px;}
+  table.pe{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.pe th{text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700; padding:8px 10px; border-bottom:2px solid var(--line);}
+  table.pe td{padding:9px 10px; border-bottom:1px solid var(--line-soft); vertical-align:top;}
+  .pe-empty{font-size:14px; color:var(--muted); padding:14px 0; font-style:italic;}
+
+  /* Acknowledgment */
+  .ack{background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); margin:22px 0; padding:22px 20px;}
+  .ack h2{font-family:var(--serif); font-size:21px; margin:0 0 10px;}
+  .ack p{font-size:13.5px; color:var(--ink-soft); margin:0 0 18px;}
+  .signoff{display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:6px 4px 0;}
+  .sigline{border-top:1.5px solid var(--ink); padding-top:7px; font-size:12.5px; color:var(--muted);}
+
+  /* Toolbar */
+  .toolbar{position:fixed; bottom:0; left:0; right:0; z-index:50; background:rgba(28,33,40,.97); backdrop-filter:blur(8px); border-top:1px solid #33404e;}
+  .toolbar .inner{max-width:920px; margin:0 auto; padding:11px 18px; display:flex; align-items:center; gap:10px;}
+  .toolbar button, .toolbar label.btn{font-family:var(--sans); font-size:13.5px; font-weight:700; cursor:pointer; border-radius:9px; padding:10px 15px; border:1px solid #44515f; background:#2b3642; color:#e7edf3; white-space:nowrap;}
+  .toolbar button.primary{background:#fff; color:var(--accent-d); border-color:#fff;}
+  .toolbar button:hover, .toolbar label.btn:hover{background:#374350;}
+  .toolbar button.primary:hover{background:#eef5f4;}
+  .toolbar .save{margin-left:auto; font-size:12px; color:#93a2b2; font-weight:600;}
+  .toolbar .save.ok{color:#7fd3a8;} .toolbar .save.warn{color:#f0c46a;}
+
+  /* lightbox + modal */
+  .lb{position:fixed; inset:0; background:rgba(15,20,28,.92); z-index:100; display:none; align-items:center; justify-content:center; padding:24px;}
+  .lb.open{display:flex;}
+  .lb img{max-width:96vw; max-height:92vh; border-radius:8px;}
+  .lb .x{position:absolute; top:18px; right:22px; color:#fff; font-size:34px; cursor:pointer; line-height:1;}
+  .modal{position:fixed; inset:0; background:rgba(15,20,28,.55); z-index:90; display:none; align-items:flex-end; justify-content:center;}
+  .modal.open{display:flex;}
+  .modal .sheet{background:#fff; width:100%; max-width:560px; max-height:82vh; overflow:auto; border-radius:16px 16px 0 0; padding:20px; box-shadow:0 -8px 40px rgba(0,0,0,.3);}
+  .sheet-head{display:flex; align-items:center; justify-content:space-between;}
+  .sheet-head h3{font-family:var(--serif); font-size:20px; margin:0;}
+  .sheet-head .x{font-size:28px; cursor:pointer; color:var(--muted); line-height:1;}
+  .sheet-sub{font-size:13px; color:var(--muted); margin:6px 0 14px;}
+  .sheet-save{width:100%; font-family:var(--sans); font-size:13.5px; font-weight:700; border:1px dashed #b4a7dc; background:var(--accent-soft); color:var(--accent-d); border-radius:10px; padding:11px; cursor:pointer; margin-bottom:14px;}
+  .sheet-save:hover{background:#e2daf5;}
+  .snaplist{display:flex; flex-direction:column; gap:10px;}
+  .snap{display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--line); border-radius:11px; padding:12px 14px;}
+  .snap-title{font-weight:700; font-size:14.5px;}
+  .snap-meta{font-size:12px; color:var(--muted); margin-top:3px;}
+  .snap-actions{display:flex; gap:7px; flex:none;}
+  .snap-actions button{font-family:var(--sans); font-size:12.5px; font-weight:700; border-radius:8px; padding:8px 13px; cursor:pointer; border:1px solid var(--line); background:var(--accent-soft); color:var(--accent-d);}
+  .snap-actions button.danger{background:#fbe7e5; color:#b3261e; border-color:#eccac6;}
+  .snap-empty{font-size:14px; color:var(--muted); font-style:italic; padding:18px 0; text-align:center;}
+  @media(min-width:560px){ .modal{align-items:center;} .modal .sheet{border-radius:16px;} }
+
+  @media(max-width:680px){
+    .meta{grid-template-columns:1fr;}
+    .summary{grid-template-columns:repeat(2,1fr);}
+    .item{grid-template-columns:1fr;}
+    .seg{width:100%;} .seg button{flex:1; min-width:0;}
+    .cover h1{font-size:27px;}
+    .signoff{grid-template-columns:1fr;}
+  }
+
+  /* Print / PDF */
+  @media print{
+    @page{margin:1.4cm;}
+    body{background:#fff; padding:0; color:#000;}
+    .roomnav,.toolbar,.addphoto,.photos .rm,.lb,.modal{display:none !important;}
+    .cover{background:#fff; color:#000; padding:0 0 14px; border-bottom:3px solid var(--accent);}
+    .eyebrow{color:var(--accent);} .cover .sub{color:#444;} .cover h1{color:var(--accent-d);}
+    .field label{color:#666;}
+    .field input{color:#000; background:#fff; border:none; border-bottom:1px solid #bbb; border-radius:0; padding:4px 0;}
+    .wrap{max-width:none; padding:0;}
+    .stat,.room,.preexist,.ack{box-shadow:none;}
+    .cover,.summary,.stat,.intro{break-inside:avoid;}
+    .summary{margin-top:16px;}
+    section.room{border:none; break-inside:auto; page-break-inside:auto;}
+    .room-head{break-after:avoid;}
+    .room-foot{break-inside:avoid; break-before:avoid;}
+    .item{break-inside:avoid;}
+    .seg button{display:none;} .seg button.active{display:inline-block; border:1px solid currentColor;}
+    .seg{border:none;}
+    .seg.empty::after{content:"— not reviewed"; font-size:12px; color:#999; font-weight:600;}
+    .note textarea,.room-foot textarea{display:none !important;}
+    .note-print,.roomnote-print{display:block; white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; color:#000; padding:2px 0; border-bottom:1px solid #ddd;}
+    .note-print:empty,.roomnote-print:empty{display:none !important;}
+    .photolab{margin-top:10px;}
+    .photos{gap:8px;}
+    .photos img{width:31%; height:auto; max-height:240px; object-fit:cover; cursor:auto;}
+    .photos .thumb{break-inside:avoid;}
+    .preexist h2,.ack h2{break-after:avoid;}
+    table.pe{break-inside:auto;} table.pe thead{display:table-header-group;} table.pe tr{break-inside:avoid;}
+    .ack{break-inside:avoid;}
+    .chip{display:none;}
+    a{color:#000; text-decoration:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="eyebrow">Move-In Condition Report</div>
+    <h1 id="hAddr">1355 Bryant St NE Unit 4</h1>
+    <div class="sub">Documented condition at the start of the tenancy &middot; agreed baseline</div>
+    <div class="meta">
+      <div class="field"><label>Move-in date</label><input id="m_date" type="date"></div>
+      <div class="field"><label>Tenant(s)</label><input id="m_tenant" placeholder="New tenant name(s)"></div>
+      <div class="field"><label>Inspected by</label><input id="m_insp" placeholder="Your name"></div>
+      <div class="field"><label>Lease start</label><input id="m_lease" placeholder="e.g. July 1, 2026"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="roomnav"><div class="inner" id="roomnav"></div></nav>
+
+<div class="wrap">
+  <div class="summary">
+    <div class="stat tot"><div class="n" id="s_tot">0</div><div class="l">Reviewed</div></div>
+    <div class="stat good"><div class="n" id="s_good">0</div><div class="l">Good</div></div>
+    <div class="stat issue"><div class="n" id="s_issue">0</div><div class="l">Issues noted</div></div>
+    <div class="stat photos"><div class="n" id="s_photos">0</div><div class="l">Photos</div></div>
+  </div>
+  <div class="progresswrap"><div class="progressbar" id="pbar"></div></div>
+  <div class="progresslabel" id="plabel">0 of 0 items reviewed</div>
+
+  <div class="intro">
+    <b>How to use this:</b> walk each room, mark each item <b>Good</b>, <b>Issue</b> (anything already imperfect — note it and add a photo), or <b>N/A</b>, and add condition photos per room. This becomes the agreed record of how the unit was received, and the baseline for the eventual move-out comparison.
+  </div>
+
+  <main id="rooms"></main>
+
+  <section class="preexist">
+    <h2>Pre-Existing Conditions Noted</h2>
+    <p class="desc">Anything marked Issue is collected here automatically — the shared record of what was already present at move-in, so the tenant isn't held responsible for it later.</p>
+    <div id="pebody"></div>
+  </section>
+
+  <section class="ack">
+    <h2>Acknowledgment</h2>
+    <p>This report records the condition of 1355 Bryant St NE, Unit 4 at the start of the tenancy. The tenant and owner agree that, aside from the pre-existing conditions noted above, the unit was received clean and in good working condition. This record serves as the baseline for the move-out inspection at the end of the tenancy.</p>
+    <div class="signoff">
+      <div class="sigline">Tenant signature &amp; date</div>
+      <div class="sigline">Owner / inspector signature &amp; date</div>
+    </div>
+  </section>
+</div>
+
+<div class="toolbar"><div class="inner">
+  <button class="primary" onclick="exportPDF()">Export PDF</button>
+  <button onclick="saveBackup()">Save backup</button>
+  <label class="btn">Load backup<input type="file" accept=".json" onchange="loadBackup(event)" hidden></label>
+  <button onclick="openSnaps()">Saved backups</button>
+  <button onclick="resetAll()">Reset</button>
+  <span class="save" id="saveStatus">Not saved yet</span>
+</div></div>
+
+<div class="lb" id="lb" onclick="this.classList.remove('open')"><span class="x">&times;</span><img id="lbimg" alt=""></div>
+
+<div class="modal" id="snapModal" onclick="closeSnaps()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head"><h3>Saved backups</h3><span class="x" onclick="closeSnaps()">&times;</span></div>
+    <p class="sheet-sub">Versions saved on this device. Open one to restore it, or delete ones you no longer need. (For a copy you can move between devices, use Save backup to download a file.)</p>
+    <button class="sheet-save" onclick="snapshotCurrent(true)">+ Save current version</button>
+    <div class="snaplist" id="snapList"></div>
+  </div>
+</div>
+
+<script>
+const ROOMS = [
+  { id:"living", name:"Living Room", items:["Walls & ceiling","Flooring","Windows & screens","Blinds / window treatments","Outlets & switches","Light fixtures","Doors & frames"]},
+  { id:"kitchen", name:"Kitchen", items:["Refrigerator (clean, cooling)","Stove / oven & range hood","Microwave","Dishwasher (runs, drains)","Garbage disposal","Sink & faucet (no leaks)","Cabinets & drawers","Countertops & backsplash","Flooring","Walls"]},
+  { id:"bed1", name:"Bedroom #1", items:["Walls & ceiling","Flooring / carpet","Windows & screens","Closet (doors, rods, shelves)","Outlets & switches","Light fixtures","Blinds / window treatments","Door & frame"]},
+  { id:"bath1", name:"Bathroom #1", items:["Toilet (flushes, no leaks)","Sink & vanity","Tub / shower & caulk","Exhaust fan","Mirror, cabinet & fixtures","Flooring","Walls & ceiling","Tile & grout"]},
+  { id:"bed2", name:"Bedroom #2", items:["Walls & ceiling","Flooring / carpet","Windows & screens","Closet (doors, rods, shelves)","Outlets & switches","Light fixtures","Blinds / window treatments","Door & frame"]},
+  { id:"bath2", name:"Bathroom #2", items:["Toilet (flushes, no leaks)","Sink & vanity","Tub / shower & caulk","Exhaust fan","Mirror, cabinet & fixtures","Flooring","Walls & ceiling","Tile & grout"]},
+  { id:"laundry", name:"Washer / Dryer", items:["Washer (runs, no leaks)","Dryer (heats, vent clear)","Hookups & hoses","Area clean & dry"]},
+  { id:"general", name:"General / Throughout", items:["Entry door & locks","Smoke detectors","Carbon monoxide detectors","HVAC — heating","HVAC — cooling","Thermostat","Water heater","Air filter (clean/new)","Light bulbs","Overall cleanliness / odor"]},
+  { id:"keys", name:"Keys & Access", items:["Unit keys provided","Mailbox key","Fobs / building access","Garage / parking remote"]},
+];
+const STATUS = [["good","Good"],["issue","Issue"],["na","N/A"]];
+const state = { meta:{}, items:{}, roomNotes:{}, photos:{} };
+
+const roomsEl=document.getElementById("rooms"), navEl=document.getElementById("roomnav");
+ROOMS.forEach(room=>{
+  const chip=document.createElement("a");
+  chip.className="chip"; chip.href="#room-"+room.id; chip.id="chip-"+room.id;
+  chip.innerHTML='<span class="dot"></span>'+room.name;
+  navEl.appendChild(chip);
+
+  const sec=document.createElement("section");
+  sec.className="room"; sec.id="room-"+room.id;
+  let html='<div class="room-head"><div><h2>'+room.name+'</h2><span class="count" id="cnt-'+room.id+'"></span></div></div>';
+  html+='<div class="items">';
+  room.items.forEach((it,i)=>{
+    const id=room.id+"__"+i;
+    html+='<div class="item">'+
+      '<div class="name">'+it+'</div>'+
+      '<div class="seg empty" data-id="'+id+'">'+STATUS.map(s=>'<button data-s="'+s[0]+'" data-id="'+id+'">'+s[1]+'</button>').join('')+'</div>'+
+      '<div class="note"><textarea data-note="'+id+'" rows="1" placeholder="Notes — describe any pre-existing issue&hellip;"></textarea><div class="note-print" data-noteprint="'+id+'"></div></div>'+
+    '</div>';
+  });
+  html+='</div>';
+  html+='<div class="room-foot">'+
+    '<span class="lab">Room notes</span>'+
+    '<textarea data-roomnote="'+room.id+'" rows="1" placeholder="Overall notes for '+room.name+'&hellip;"></textarea><div class="roomnote-print" data-roomnoteprint="'+room.id+'"></div>'+
+    '<span class="photolab">Condition photos — '+room.name+'</span>'+
+    '<div class="photos" id="ph-'+room.id+'"></div>'+
+    '<label class="addphoto">+ Add photos of this room<input type="file" accept="image/*" capture="environment" multiple data-addphoto="'+room.id+'" hidden></label>'+
+  '</div>';
+  sec.innerHTML=html;
+  roomsEl.appendChild(sec);
+});
+
+/* Interactions */
+document.addEventListener("click",e=>{
+  const seg=e.target.closest(".seg button");
+  if(seg){
+    const id=seg.dataset.id, s=seg.dataset.s, box=seg.parentElement;
+    const cur=state.items[id]||{};
+    cur.status = (cur.status===s)? "" : s;
+    state.items[id]=cur;
+    box.querySelectorAll("button").forEach(b=>b.classList.toggle("active", b.dataset.s===cur.status));
+    box.classList.toggle("empty", !cur.status);
+    refresh(); save();
+  }
+  const img=e.target.closest(".photos img");
+  if(img){ document.getElementById("lbimg").src=img.src; document.getElementById("lb").classList.add("open"); }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.note!==undefined){ (state.items[t.dataset.note]=state.items[t.dataset.note]||{}).notes=t.value; autogrow(t); buildPreexist(); save(); }
+  else if(t.dataset.roomnote!==undefined){ state.roomNotes[t.dataset.roomnote]=t.value; autogrow(t); save(); }
+  else if(t.id && t.id.startsWith("m_")){ state.meta[t.id]=t.value; save(); }
+});
+document.addEventListener("change",e=>{ const ap=e.target.dataset && e.target.dataset.addphoto; if(ap){ handlePhotos(ap, e.target.files); e.target.value=""; } });
+function autogrow(t){ t.style.height="auto"; t.style.height=(t.scrollHeight)+"px"; }
+
+/* Photos */
+function handlePhotos(roomId, files){
+  [...files].forEach(file=>{
+    const r=new FileReader();
+    r.onload=()=>{ const im=new Image();
+      im.onload=()=>{ const max=1200; let {width:w,height:h}=im; if(w>max){ h=Math.round(h*max/w); w=max; }
+        const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(im,0,0,w,h);
+        (state.photos[roomId]=state.photos[roomId]||[]).push(c.toDataURL("image/jpeg",0.72)); renderPhotos(roomId); refresh(); save();
+      }; im.src=r.result; };
+    r.readAsDataURL(file);
+  });
+}
+function renderPhotos(roomId){
+  const box=document.getElementById("ph-"+roomId); if(!box) return;
+  box.innerHTML=(state.photos[roomId]||[]).map((src,i)=>'<div class="thumb"><img src="'+src+'" alt="'+roomId+' condition"><span class="rm" data-rm="'+roomId+'" data-i="'+i+'">&times;</span></div>').join("");
+  box.querySelectorAll(".rm").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); state.photos[roomId].splice(+b.dataset.i,1); renderPhotos(roomId); refresh(); save(); });
+}
+
+/* Summary + pre-existing */
+function refresh(){
+  let tot=0,good=0,issue=0,allItems=0,photos=0;
+  ROOMS.forEach(r=>{
+    let done=0, flag=false;
+    r.items.forEach((_,i)=>{ allItems++;
+      const st=(state.items[r.id+"__"+i]||{}).status;
+      if(st){ tot++; done++; if(st==="good")good++; else if(st==="issue"){issue++;flag=true;} }
+    });
+    photos += (state.photos[r.id]||[]).length;
+    const c=document.getElementById("cnt-"+r.id); if(c) c.textContent=done+" / "+r.items.length+" reviewed";
+    const chip=document.getElementById("chip-"+r.id);
+    if(chip){ chip.classList.toggle("done", done===r.items.length); chip.classList.toggle("flag", flag); }
+  });
+  document.getElementById("s_tot").textContent=tot;
+  document.getElementById("s_good").textContent=good;
+  document.getElementById("s_issue").textContent=issue;
+  document.getElementById("s_photos").textContent=photos;
+  const pct=allItems?Math.round(tot/allItems*100):0;
+  document.getElementById("pbar").style.width=pct+"%";
+  document.getElementById("plabel").textContent=tot+" of "+allItems+" items reviewed ("+pct+"%)";
+  buildPreexist();
+}
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function buildPreexist(){
+  const rows=[];
+  ROOMS.forEach(r=>r.items.forEach((it,i)=>{ const d=state.items[r.id+"__"+i]||{}; if(d.status==="issue") rows.push({room:r.name, item:it, notes:d.notes||""}); }));
+  const body=document.getElementById("pebody");
+  if(!rows.length){ body.innerHTML='<div class="pe-empty">No pre-existing issues noted yet. Items marked Issue will appear here.</div>'; return; }
+  let h='<table class="pe"><thead><tr><th>Location</th><th>Item</th><th>Description</th></tr></thead><tbody>';
+  rows.forEach(row=>{ h+='<tr><td>'+row.room+'</td><td>'+row.item+'</td><td>'+(row.notes?escapeHtml(row.notes):'<span style="color:#aab">—</span>')+'</td></tr>'; });
+  h+='</tbody></table>'; body.innerHTML=h;
+}
+
+/* Persistence */
+const KEY="movein_1355bryant4_v1";
+let saveTimer=null;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ const st=document.getElementById("saveStatus");
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); st.textContent="Saved "+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); st.className="save ok"; }
+  catch(err){ st.textContent="Auto-save full — use Save backup to keep photos"; st.className="save warn"; } },400);
+}
+function applyState(){
+  Object.entries(state.meta||{}).forEach(([k,v])=>{ const el=document.getElementById(k); if(el) el.value=v; });
+  Object.entries(state.items||{}).forEach(([id,d])=>{
+    if(d.status){ const box=document.querySelector('.seg[data-id="'+id+'"]'); if(box){ box.classList.remove("empty"); box.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.s===d.status)); } }
+    if(d.notes){ const ta=document.querySelector('textarea[data-note="'+id+'"]'); if(ta){ ta.value=d.notes; autogrow(ta); } }
+  });
+  Object.entries(state.roomNotes||{}).forEach(([rid,v])=>{ const ta=document.querySelector('textarea[data-roomnote="'+rid+'"]'); if(ta){ ta.value=v; autogrow(ta); } });
+  Object.keys(state.photos||{}).forEach(rid=>renderPhotos(rid));
+  refresh();
+}
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const s=JSON.parse(raw);
+  state.meta=s.meta||{}; state.items=s.items||{}; state.roomNotes=s.roomNotes||{}; state.photos=s.photos||{};
+  applyState(); const st=document.getElementById("saveStatus"); st.textContent="Loaded saved progress"; st.className="save ok"; return true; } }catch(err){} return false; }
+function fileDate(){ return state.meta.m_date || new Date().toISOString().slice(0,10); }
+function saveBackup(){
+  const d=fileDate(); const payload={...state, savedOn:new Date().toISOString(), moveInDate:d};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="movein-1355bryant-u4-"+d+".json"; a.click();
+  const ok=snapshotCurrent(false); const st=document.getElementById("saveStatus");
+  if(ok){ st.textContent="Backup saved ("+d+")"; st.className="save ok"; } else { st.textContent="File downloaded — device storage full, kept file only"; st.className="save warn"; }
+}
+function syncPrintMirrors(){
+  document.querySelectorAll("[data-noteprint]").forEach(d=>{ const ta=document.querySelector('textarea[data-note="'+d.dataset.noteprint+'"]'); d.textContent = ta? ta.value : ""; });
+  document.querySelectorAll("[data-roomnoteprint]").forEach(d=>{ const ta=document.querySelector('textarea[data-roomnote="'+d.dataset.roomnoteprint+'"]'); d.textContent = ta? ta.value : ""; });
+}
+window.addEventListener("beforeprint", syncPrintMirrors);
+function exportPDF(){
+  syncPrintMirrors();
+  const orig=document.title; document.title="Move-In Condition - 1355 Bryant U4 - "+fileDate();
+  const restore=()=>{ document.title=orig; window.removeEventListener("afterprint",restore); };
+  window.addEventListener("afterprint",restore); setTimeout(restore,4000); window.print();
+}
+function restoreState(s){
+  state.meta=s.meta||{}; state.items=s.items||{}; state.roomNotes=s.roomNotes||{}; state.photos=s.photos||{};
+  document.querySelectorAll(".seg").forEach(b=>{ b.classList.add("empty"); b.querySelectorAll("button").forEach(x=>x.classList.remove("active")); });
+  document.querySelectorAll("textarea").forEach(t=>{ t.value=""; t.style.height="auto"; });
+  document.querySelectorAll(".meta input").forEach(i=>{ if(i.type!=="date") i.value=""; });
+  document.querySelectorAll(".photos").forEach(p=>p.innerHTML="");
+  applyState(); save();
+}
+function loadBackup(ev){ const f=ev.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ restoreState(JSON.parse(r.result)); const st=document.getElementById("saveStatus"); st.textContent="Loaded from file"; st.className="save ok"; }
+  catch(err){ alert("That file could not be read as a saved report."); } }; r.readAsText(f); ev.target.value=""; }
+function resetAll(){ if(!confirm("Clear all entries and start a fresh move-in inspection? This cannot be undone (save a backup first if needed).")) return; try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); }
+
+/* Saved backups library */
+const SNAPKEY="movein_1355bryant4_snaps_v1";
+function getSnaps(){ try{ return JSON.parse(localStorage.getItem(SNAPKEY))||[]; }catch(e){ return []; } }
+function setSnaps(arr){ try{ localStorage.setItem(SNAPKEY, JSON.stringify(arr)); return true; }catch(e){ return false; } }
+function snapshotCurrent(fromModal){
+  const snaps=getSnaps(); const now=new Date();
+  snaps.unshift({ id:"s"+now.getTime(), savedAt:now.toISOString(), moveInDate:fileDate(), data:JSON.parse(JSON.stringify(state)) });
+  if(snaps.length>30) snaps.length=30;
+  const ok=setSnaps(snaps);
+  if(fromModal){ renderSnaps(); const st=document.getElementById("saveStatus");
+    if(ok){ st.textContent="Version saved"; st.className="save ok"; } else { st.textContent="Couldn't save — device storage full"; st.className="save warn"; alert("Couldn't save this version — this page's storage is full. Delete an old version, or use Save backup to download a file instead."); } }
+  return ok;
+}
+function openSnaps(){ renderSnaps(); document.getElementById("snapModal").classList.add("open"); }
+function closeSnaps(){ document.getElementById("snapModal").classList.remove("open"); }
+function renderSnaps(){
+  const snaps=getSnaps(), el=document.getElementById("snapList");
+  if(!snaps.length){ el.innerHTML='<div class="snap-empty">No saved versions yet. Use Save backup, or “Save current version” above, to create one.</div>'; return; }
+  el.innerHTML=snaps.map(s=>{
+    const when=new Date(s.savedAt).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    let tot=0,issue=0; Object.values(s.data.items||{}).forEach(v=>{ if(v.status){tot++; if(v.status==="issue")issue++;} });
+    let ph=0; Object.values(s.data.photos||{}).forEach(a=>ph+=(a||[]).length);
+    const ten=(s.data.meta&&s.data.meta.m_tenant)?(" · "+s.data.meta.m_tenant):"";
+    return '<div class="snap"><div class="snap-info"><div class="snap-title">Move-in '+(s.moveInDate||"—")+ten+'</div>'+
+      '<div class="snap-meta">Saved '+when+' &middot; '+tot+' reviewed &middot; '+issue+' issues &middot; '+ph+' photos</div></div>'+
+      '<div class="snap-actions"><button onclick="openSnap(\''+s.id+'\')">Open</button><button class="danger" onclick="deleteSnap(\''+s.id+'\')">Delete</button></div></div>';
+  }).join("");
+}
+function openSnap(id){ const s=getSnaps().find(x=>x.id===id); if(!s) return;
+  if(!confirm("Open this saved version? It replaces what's currently on screen. Save the current one first if you don't want to lose it.")) return;
+  restoreState(s.data); closeSnaps(); const st=document.getElementById("saveStatus"); st.textContent="Opened saved version"; st.className="save ok"; }
+function deleteSnap(id){ if(!confirm("Delete this saved version? This can't be undone.")) return; setSnaps(getSnaps().filter(x=>x.id!==id)); renderSnaps(); }
+
+/* Init */
+document.getElementById("m_date").value=new Date().toISOString().slice(0,10);
+state.meta.m_date=document.getElementById("m_date").value;
+if(!load()){ refresh(); }
+</script>
+</body>
+</html>
